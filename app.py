@@ -52,10 +52,32 @@ col1.metric("Total Students", len(df))
 col2.metric("Average Marks", round(df["Marks"].mean(), 2))
 col3.metric("Highest Marks", df["Marks"].max())
 
-st.header("Student Records")
-st.dataframe(df, use_container_width=True)
+st.header("Search Students")
+
+search = st.text_input("Enter student name")
+
+filtered_df = df[
+    df["Name"].str.contains(search, case=False, na=False)
+]
+
+st.dataframe(filtered_df, use_container_width=True)
+
+st.header("Filter by Marks")
+
+minimum = st.slider(
+    "Select minimum marks",
+    min_value=0,
+    max_value=100,
+    value=50
+)
+
+result = df[df["Marks"] >= minimum]
+
+st.write("Students matching your filter")
+st.dataframe(result, use_container_width=True)
 
 st.header("Student Performance")
 st.bar_chart(df.set_index("Name"))
 
 st.success("Dashboard is running successfully!")
+

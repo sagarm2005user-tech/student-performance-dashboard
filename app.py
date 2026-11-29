@@ -19,7 +19,7 @@ if "students" not in st.session_state:
         {"Name": "Karan", "Marks": 68}
     ]
 
-st.header("➕ Add New Student")
+st.header("Add New Student")
 
 with st.form("student_form"):
     name = st.text_input("Student Name")
@@ -41,19 +41,21 @@ with st.form("student_form"):
             st.success("Student added successfully!")
         else:
             st.error("Please enter a student name.")
-            
+
 df = pd.DataFrame(st.session_state.students)
 
-st.header("📊 Performance Overview")
+st.header("Performance Overview")
 
 col1, col2, col3 = st.columns(3)
 
 col1.metric("Total Students", len(df))
 col2.metric("Average Marks", round(df["Marks"].mean(), 2))
 col3.metric("Highest Marks", df["Marks"].max())
-st.header("📋 Student Records")
+
+st.header("Student Records")
 st.dataframe(df, use_container_width=True)
-st.header("📈 Student Performance")
+
+st.header("Student Performance")
 st.bar_chart(df.set_index("Name"))
 
-st.success("Dashboard is running successfully!
+st.success("Dashboard is running successfully!")

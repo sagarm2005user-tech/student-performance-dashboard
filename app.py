@@ -8,31 +8,52 @@ st.set_page_config(
 )
 
 st.title("🎓 Student Performance Dashboard")
-st.write("Welcome to my first data analytics project!")
+st.write("Welcome to my data analytics project!")
 
-# Student data
-data = {
-    "Name": ["Rahul", "Priya", "Amit", "Sneha", "Karan"],
-    "Marks": [85, 92, 76, 95, 68]
-}
+if "students" not in st.session_state:
+    st.session_state.students = [
+        {"Name": "Rahul", "Marks": 85},
+        {"Name": "Priya", "Marks": 92},
+        {"Name": "Amit", "Marks": 76},
+        {"Name": "Sneha", "Marks": 95},
+        {"Name": "Karan", "Marks": 68}
+    ]
 
-df = pd.DataFrame(data)
+st.header("➕ Add New Student")
 
-# Dashboard metrics
-st.header("Performance Overview")
+with st.form("student_form"):
+    name = st.text_input("Student Name")
+    marks = st.number_input(
+        "Enter Marks",
+        min_value=0,
+        max_value=100,
+        value=50
+    )
+
+    submit = st.form_submit_button("Add Student")
+
+    if submit:
+        if name.strip():
+            st.session_state.students.append({
+                "Name": name.strip(),
+                "Marks": marks
+            })
+            st.success("Student added successfully!")
+        else:
+            st.error("Please enter a student name.")
+            
+df = pd.DataFrame(st.session_state.students)
+
+st.header("📊 Performance Overview")
 
 col1, col2, col3 = st.columns(3)
 
 col1.metric("Total Students", len(df))
 col2.metric("Average Marks", round(df["Marks"].mean(), 2))
 col3.metric("Highest Marks", df["Marks"].max())
-
-# Student table
-st.header("Student Records")
+st.header("📋 Student Records")
 st.dataframe(df, use_container_width=True)
-
-# Chart
-st.header("Student Performance Chart")
+st.header("📈 Student Performance")
 st.bar_chart(df.set_index("Name"))
 
-st.success("Dashboard created successfully!")
+st.success("Dashboard is running successfully!

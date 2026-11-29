@@ -43,6 +43,38 @@ with st.form("student_form"):
             st.error("Please enter a student name.")
 
 df = pd.DataFrame(st.session_state.students)
+st.header("Upload Excel File")
+
+uploaded_file = st.file_uploader(
+    "Choose your student Excel file",
+    type=["xlsx"]
+)
+
+if uploaded_file is not None:
+    try:
+        excel_df = pd.read_excel(uploaded_file)
+
+        if not {"Name", "Marks"}.issubset(excel_df.columns):
+            st.error("Excel must contain Name and Marks columns.")
+        elif excel_df.empty:
+            st.warning("Excel file is empty.")
+        else:
+            excel_df["Marks"] = pd.to_numeric(
+                excel_df["Marks"], errors="coerce"
+            )
+
+            excel_df = excel_df.dropna(
+                subset=["Name", "Marks"]
+            )
+
+            if excel_df.empty or not excel_df["Marks"].between(0, 100).all():
+                st.error("Please check your student names and marks (0-100).")
+            else:
+                df = excel_df
+                st.success("Excel file uploaded successfully!")
+
+    except Exception:
+        st.error("Unable to read this Excel file.")
 
 st.header("Performance Overview")
 
